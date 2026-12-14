@@ -20,6 +20,15 @@
  * - Made Sword Beam range per level configurable.
  */
 
+/*
+ * Modified by moos2333 on 2026-12-14:
+ * - Particles are now spawned client-side only. On the server the call was a
+ *   no-op (ServerWorldEventHandler#spawnParticle is empty and WorldServer does
+ *   not override the velocity-based spawnParticle overload), wasting RNG draws
+ *   and listener dispatches every tick per beam. Every client renders the beam
+ *   trail from its own entity instance, so no visual change on any side.
+ */
+
 package dynamicswordskills.entity;
 
 import dynamicswordskills.ref.Config;
@@ -123,10 +132,12 @@ public class EntitySwordBeam extends EntityThrowable
 		if (inGround || ticksExisted > lifespan) {
 			setDead();
 		}
-		for (int i = 0; i < 2; ++i) {
-			EnumParticleTypes particle = (i % 2 == 1) ? EnumParticleTypes.CRIT_MAGIC : EnumParticleTypes.CRIT;
-			getEntityWorld().spawnParticle(particle, posX, posY, posZ, motionX + rand.nextGaussian(), 0.01D, motionZ + rand.nextGaussian());
-			getEntityWorld().spawnParticle(particle, posX, posY, posZ, -motionX + rand.nextGaussian(), 0.01D, -motionZ + rand.nextGaussian());
+		if (getEntityWorld().isRemote) {
+			for (int i = 0; i < 2; ++i) {
+				EnumParticleTypes particle = (i % 2 == 1) ? EnumParticleTypes.CRIT_MAGIC : EnumParticleTypes.CRIT;
+				getEntityWorld().spawnParticle(particle, posX, posY, posZ, motionX + rand.nextGaussian(), 0.01D, motionZ + rand.nextGaussian());
+				getEntityWorld().spawnParticle(particle, posX, posY, posZ, -motionX + rand.nextGaussian(), 0.01D, -motionZ + rand.nextGaussian());
+			}
 		}
 	}
 

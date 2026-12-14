@@ -15,6 +15,13 @@
     along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+/*
+ * Modified by moos2333 on 2026-12-14:
+ * - The disabled-skill set is copied in the constructor instead of keeping a
+ *   live view, so encoding on the network thread can never race with skill
+ *   toggles on the main thread.
+ */
+
 package dynamicswordskills.network.server;
 
 import java.io.IOException;
@@ -40,7 +47,7 @@ public class SyncDisabledSkillsPacket extends AbstractServerMessage<SyncDisabled
 	public SyncDisabledSkillsPacket() {}
 
 	public SyncDisabledSkillsPacket(EntityPlayer player) {
-		this.disabledIds = DSSPlayerInfo.get(player).getDisabledSkillIds();
+		this.disabledIds = Sets.newHashSet(DSSPlayerInfo.get(player).getDisabledSkillIds());
 	}
 
 	@Override

@@ -26,12 +26,23 @@
  *   provide a single warning log per missing field/method.
  */
 
+/*
+ * Modified by moos2333 on 2026-12-14:
+ * - Removed the dead applyPotionDamageCalculations reflection call from
+ *   getModifiedDamage: its return value was never used (true upstream as well)
+ *   and the vanilla method is side-effect free, so the per-damage-event
+ *   reflective invocation served no purpose. Behavior is unchanged.
+ * - failedResolves is now a concurrent set: reflection lookups may be triggered
+ *   from both the client and the (integrated) server thread in single player.
+ */
+
 package dynamicswordskills.entity;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.HashSet;
+import java.util.Collections;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import dynamicswordskills.DynamicSwordSkills;
 import net.minecraft.client.multiplayer.PlayerControllerMP;
@@ -46,14 +57,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class DirtyEntityAccessor {
 
-	private static Method applyPotionDamageCalculations;
 	private static Field experienceValue;
 	private static Field itemStackMainHand;
 	private static Method syncCurrentPlayItem;
 	private static Field ticksSinceLastSwing;
 
-	/** Caches field/method keys that have already failed to resolve, preventing repeated reflection attempts and log spam. */
-	private static final Set<String> failedResolves = new HashSet<>();
+	/** Caches field/method keys that have already failed to resolve, preventing repeated reflection attempts and log spam. Must be thread-safe: lookups may be triggered concurrently from the client and the (integrated) server thread. */
+	private static final Set<String> failedResolves = Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
 
 	private static String getResolveKey(Class<?> owner, String[] candidates) {
 		return owner.getName() + "#" + String.join(",", candidates);
@@ -127,22 +137,17 @@ public class DirtyEntityAccessor {
 		return null;
 	}
 
+	/**
+	 * Returns the given amount reduced by the entity's armor and absorption.
+	 * This deliberately mirrors only EntityLivingBase#applyArmorCalculations: the
+	 * result is an estimate used for combo tracking, while the actual damage
+	 * reduction (including enchantments and potions) is always computed by
+	 * vanilla damage handling itself.
+	 */
 	public static float getModifiedDamage(EntityLivingBase entity, DamageSource source, float amount) {
-		if (applyPotionDamageCalculations == null) {
-			applyPotionDamageCalculations = resolveMethod(EntityLivingBase.class,
-					new String[] { "applyPotionDamageCalculations", "func_70672_c" },
-					Void.TYPE,
-					DamageSource.class, float.class);
-		}
 		if (!source.isUnblockable()) {
 			int armor = 25 - entity.getTotalArmorValue();
 			amount = (amount * (float) armor) / 25.0F;
-		}
-		if (applyPotionDamageCalculations != null) {
-			try {
-				applyPotionDamageCalculations.invoke(entity, source, amount);
-			} catch (Throwable ignored) {
-			}
 		}
 		return Math.max(amount - entity.getAbsorptionAmount(), 0.0F);
 	}

@@ -15,6 +15,12 @@
     along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+/*
+ * Modified by moos2333 on 2026-12-14:
+ * - Fixed the registry-prefix warning to use Log4j2 `{}` placeholders instead
+ *   of String.format `%s` placeholders, so the arguments are actually rendered.
+ */
+
 package dynamicswordskills.skills;
 
 import java.util.ArrayList;
@@ -126,7 +132,7 @@ public abstract class SkillBase
 		ModContainer mc = Loader.instance().activeModContainer();
 		String prefix = mc == null || (mc instanceof InjectedModContainer && ((InjectedModContainer)mc).wrappedContainer instanceof FMLContainer) ? ModInfo.ID : mc.getModId().toLowerCase();
 		if (!oldPrefix.equals(prefix) && oldPrefix.length() > 0) {
-			DynamicSwordSkills.logger.warn("Dangerous alternative prefix `%s` for name `%s`, expected `%s` invalid registry invocation/invalid name?", oldPrefix, name, prefix);
+			DynamicSwordSkills.logger.warn("Dangerous alternative prefix `{}` for name `{}`, expected `{}` invalid registry invocation/invalid name?", oldPrefix, name, prefix);
 			prefix = oldPrefix;
 		}
 		this.registryName = new ResourceLocation(prefix, name);

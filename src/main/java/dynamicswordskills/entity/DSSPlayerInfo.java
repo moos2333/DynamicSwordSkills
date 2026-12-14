@@ -15,6 +15,13 @@
     along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+/*
+ * Modified by moos2333 on 2026-12-14:
+ * - updateISkillProvider now handles ISkillProvider items that resolve to no
+ *   valid skill (unknown skill id or level < 1) by clearing itemSkill instead
+ *   of throwing a NullPointerException on the player update tick.
+ */
+
 package dynamicswordskills.entity;
 
 import java.util.Collections;
@@ -835,7 +842,9 @@ public class DSSPlayerInfo
 			lastCheckedStack = stack;
 			ISkillProvider provider = (ISkillProvider) stack.getItem();
 			SkillBase skill = SkillBase.getSkillFromItem(stack, provider);
-			if (itemSkill == null || !itemSkill.equals(skill)) {
+			if (skill == null) {
+				itemSkill = null; // item provides no valid skill (invalid id or level)
+			} else if (itemSkill == null || !itemSkill.equals(skill)) {
 				if (skill.getLevel() > getTrueSkillLevel(skill)) {
 					itemSkill = skill;
 				} else {

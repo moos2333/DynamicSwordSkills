@@ -15,6 +15,13 @@
     along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+/*
+ * Modified by moos2333 on 2026-12-14:
+ * - getInfusionResult now creates the stack's NBT tag if absent instead of
+ *   throwing a NullPointerException when a tagless random skill sword is
+ *   infused with a basic sword skill orb, matching generateSkillTag's handling.
+ */
+
 package dynamicswordskills.api;
 
 import java.util.List;
@@ -156,6 +163,9 @@ public class ItemRandomSkill extends ItemSword implements IModItem, IRandomSkill
 	@Override
 	public ItemStack getInfusionResult(ItemStack stack, SkillBase skill) {
 		ItemStack result = stack.copy();
+		if (!result.hasTagCompound()) {
+			result.setTagCompound(new NBTTagCompound());
+		}
 		if (skill.is(Skills.swordBasic) && !grantsBasicSwordSkill(stack)) {
 			result.getTagCompound().setBoolean("grantsBasicSword", true);
 		} else {

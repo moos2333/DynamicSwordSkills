@@ -6,7 +6,7 @@ plugins {
     id 'com.gtnewhorizons.retrofuturagradle' version '2.0.2'
 }
 
-version = "6.2.9"
+version = "6.2.10"
 group = "com.google.coolalias008.dynamicswordskills"
 
 base {
@@ -74,7 +74,7 @@ processResources {
 
     from(sourceSets.main.resources.srcDirs) {
         include 'mcmod.info'
-        expand 'version': project.version, 'mcversion': project.minecraft.mcVersion
+        expand 'version': project.version, 'mcversion': project.minecraft.mcVersion.get()
     }
 
     from(sourceSets.main.resources.srcDirs) {
