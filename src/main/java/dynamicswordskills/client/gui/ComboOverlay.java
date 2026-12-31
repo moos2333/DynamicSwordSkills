@@ -13,6 +13,9 @@
 
     You should have received a copy of the GNU General Public License
     along with this program. If not, see <http://www.gnu.org/licenses/>.
+
+    Modified by moos2333 on 2026-12-31:
+    - Removed a duplicated width assignment in setup().
  */
 
 package dynamicswordskills.client.gui;
@@ -107,7 +110,6 @@ public class ComboOverlay extends AbstractGuiOverlay
 		this.label = new TextComponentTranslation(this.combo.isFinished() ? "combo.finished" : "combo.combo", this.combo.getLabel()).getUnformattedText();
 		this.comboSize = new TextComponentTranslation("combo.size", this.combo.getNumHits(), this.combo.getMaxNumHits()).getUnformattedText();
 		this.comboDamage = new TextComponentTranslation("combo.damage", String.format("%.1f", this.combo.getDamage())).getUnformattedText();
-		this.width = Math.max(this.mc.fontRenderer.getStringWidth(this.label), this.mc.fontRenderer.getStringWidth(this.comboDamage));
 		this.width = Math.max(this.mc.fontRenderer.getStringWidth(this.label), this.mc.fontRenderer.getStringWidth(this.comboDamage));
 		this.setPosX(resolution, this.getOffsetX(DEFAULT_PADDING) + Config.comboHudXOffset);
 		this.setPosY(resolution, this.getOffsetY(DEFAULT_PADDING) + Config.comboHudYOffset);

@@ -13,6 +13,12 @@
 
     You should have received a copy of the GNU General Public License
     along with this program. If not, see <http://www.gnu.org/licenses/>.
+
+    Modified by moos2333 on 2026-12-31:
+    - Copy the configured skill tag instead of sharing the LootFunction's
+      instance with every generated stack, preventing cross-stack tag
+      mutation (e.g. during backwards-compatibility migration in
+      ItemRandomSkill#getSkillId).
  */
 
 package dynamicswordskills.loot.functions;
@@ -80,7 +86,7 @@ public class RandomSkillSword extends SkillFunction
 		if (!(stack.getItem() instanceof ItemRandomSkill)) {
 			DynamicSwordSkills.logger.error("Invalid item for RandomSkillSword function: " + stack.toString());
 		} else if (this.skill_tag != null) {
-			stack.setTagCompound(this.skill_tag);
+			stack.setTagCompound(this.skill_tag.copy());
 		} else {
 			SkillBase skill = this.getSkill();
 			if (skill == null) {
